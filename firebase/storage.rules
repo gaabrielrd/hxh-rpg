@@ -1,0 +1,7 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Private portraits are served by the authenticated API.
+    match /{object=**} { allow read, write: if false; }
+  }
+}

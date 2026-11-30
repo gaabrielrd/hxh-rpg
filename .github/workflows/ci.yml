@@ -1,0 +1,62 @@
+name: Verificar a campanha
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+
+      - name: Instalar cliente e Functions
+        run: |
+          npm ci
+          npm ci --prefix functions
+
+      - name: Verificar TypeScript e compilar o site
+        run: npm run build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Verificar isolamento dos alvos de produção
+        run: node --test scripts/provision-timekeeper.test.mjs
+
+      - name: Testar jogo, migração e fila de retratos
+        run: >
+          npx --yes --package firebase-tools@15.37.0 firebase emulators:exec
+          --only firestore --project demo-limiar
+          "node --test functions/test/*.test.mjs"
+
+      - name: Preparar a campanha de demonstração
+        run: |
+          printf '%s\n' 'LIMIAR_ALLOWED_EMAILS=fixture@example.invalid' 'LIMIAR_STORAGE_BUCKET=demo-limiar-hxh-rpg-portraits' > functions/.env.local
+          echo 'LIMIAR_OPENAI_API_KEY=emulator-placeholder' > functions/.secret.local
+
+      - name: Testar autenticação e API pelo Hosting
+        run: >
+          npx --yes --package firebase-tools@15.37.0 firebase emulators:exec
+          --only auth,firestore,functions,hosting --project demo-limiar
+          "node scripts/verify-emulators.mjs"

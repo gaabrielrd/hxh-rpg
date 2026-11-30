@@ -1,0 +1,20 @@
+{
+  "projects": {
+    "default": "demo-limiar",
+    "timekeeper": "timekeeper-d9a0a"
+  },
+  "targets": {
+    "demo-limiar": {
+      "hosting": {
+        "limiar": [
+          "demo-limiar"
+        ]
+      },
+      "storage": {
+        "limiar": [
+          "demo-limiar-hxh-rpg-portraits"
+        ]
+      }
+    }
+  }
+}

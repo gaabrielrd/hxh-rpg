@@ -1,0 +1,72 @@
+.campaign-gate {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding: clamp(24px, 8vw, 120px);
+  background:
+    linear-gradient(90deg, #0d181afa, #0d181be8 33%, #0d181b80 62%, #0d181b25),
+    url("/art/harbor.webp") center / cover;
+}
+.campaign-intro {
+  max-width: 31rem;
+}
+.campaign-symbol {
+  display: block;
+  margin-bottom: 1rem;
+}
+.campaign-intro h1 {
+  margin: 0;
+  font: 800 clamp(4.5rem, 10vw, 8rem)/0.9 var(--display);
+  color: var(--paper);
+}
+.campaign-intro h1 span {
+  display: block;
+  margin: 0.65rem 0 2rem;
+  color: var(--gold);
+  font: 600 clamp(1.1rem, 2vw, 1.6rem)/1.1 var(--sans);
+}
+.campaign-intro p {
+  max-width: 28rem;
+  color: var(--paper);
+}
+.campaign-intro .campaign-error {
+  color: #ffc6ae;
+}
+.entry-actions,
+.entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.entry-form {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 23rem;
+}
+.entry-form h2 {
+  margin: 0.25rem 0;
+}
+.entry-form label {
+  display: grid;
+  gap: 0.25rem;
+}
+.entry-form input {
+  min-width: 0;
+  width: 100%;
+  background: #142124;
+  color: var(--paper);
+  border: 1px solid #68726a;
+  padding: 0.5rem 0.65rem;
+  border-radius: 3px;
+}
+.entry-links {
+  margin-top: 0.65rem;
+}
+.entry-links button {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0.35rem 0;
+}

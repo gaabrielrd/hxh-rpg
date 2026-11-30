@@ -1,0 +1,8 @@
+.avatar-studio { margin-top: 1.25rem; border-top: 1px solid currentColor; padding-top: .85rem; }
+.avatar-studio summary { cursor: pointer; font-weight: 700; }
+.avatar-studio form { display: grid; gap: .65rem; margin-top: 1rem; }
+.avatar-studio label { font-size: .9rem; font-weight: 650; }
+.avatar-studio textarea { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .3rem; resize: vertical; padding: .65rem; }
+.avatar-studio form p { font-size: .875rem; line-height: 1.45; margin: 0; }
+.avatar-studio button { width: fit-content; cursor: pointer; font: inherit; font-weight: 700; border: 1px solid currentColor; padding: .55rem .9rem; border-radius: .25rem; background: #dbb078; color: #20180f; }
+.avatar-studio button:disabled { opacity: .6; cursor: default; }

@@ -1,0 +1,125 @@
+.journey-loading {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: #101819;
+  color: var(--ink);
+  text-align: center;
+  padding: 24px;
+}
+.journey-loading .sigil {
+  width: 44px;
+  height: 52px;
+  color: var(--gold);
+}
+.journey-loading h1 {
+  font: 800 3.6rem/0.95 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 8px 0 18px;
+}
+.journey-loading p {
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.journey-popup {
+  max-height: min(90dvh, 1000px);
+  overscroll-behavior: contain;
+}
+.journey-popup.wide {
+  width: min(990px, calc(100% - 30px));
+}
+.journey-menu {
+  display: grid;
+  gap: 0;
+}
+.journey-person {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 15px;
+}
+.journey-person > .avatar-art {
+  width: 54px;
+  height: 58px;
+  object-fit: cover;
+  border: 1px solid #897956;
+  border-radius: 2px;
+}
+.journey-person strong {
+  display: block;
+  font: 700 1.55rem var(--display);
+  overflow-wrap: anywhere;
+}
+.journey-person span {
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+.journey-menu-item {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding: 12px 6px;
+  min-height: 46px;
+}
+.journey-menu-item:hover {
+  background: #222f2f;
+}
+.journey-menu-item svg {
+  color: var(--gold);
+}
+.journey-menu-item svg:last-child {
+  margin-left: auto;
+  width: 15px;
+  color: #acb7b1;
+}
+.journey-menu .full {
+  margin-top: 15px;
+}
+.journey-return {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.journey-inventory {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.journey-inventory h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 1.5rem var(--display);
+  margin-bottom: 8px;
+}
+.journey-inventory svg {
+  color: var(--gold);
+}
+@media (max-width: 650px) {
+  .journey-popup.wide {
+    width: calc(100% - 16px);
+    max-height: 94dvh;
+  }
+  .journey-popup.wide .pop-content {
+    padding: 14px;
+  }
+  .journey-popup.wide .aux-city-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.journey-screen-notice {
+  position: fixed;
+  z-index: 6;
+  top: 70px;
+  right: var(--stage-x, 20px);
+  max-width: min(360px, 90vw);
+  padding: 10px 14px;
+  color: var(--ink);
+  background: #182322ed;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 1rem;
+}
