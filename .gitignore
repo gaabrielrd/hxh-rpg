@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.firebase/
+*.log
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+!.env.example
+.secret*
+*service-account*.json
+serviceAccount*.json
+application_default_credentials.json
+gha-creds-*.json
+/limiar-save-*.json
+/saves/
