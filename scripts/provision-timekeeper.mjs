@@ -79,13 +79,21 @@ export async function provision({ project, apply, request, rc, saveTargets, repo
     throw new Error("O banco hxh-rpg existente tem localização, edição ou modo incompatível.");
   }
   const bucket = buckets.find((item) => item.name === bucketName);
-  if (bucket && (String(bucket.projectNumber) !== String(info.projectNumber) || bucket.location?.toLowerCase() !== location ||
-      bucket.iamConfiguration?.publicAccessPrevention !== "enforced" || !bucket.iamConfiguration?.uniformBucketLevelAccess?.enabled)) {
-    throw new Error("O bucket existente tem projeto, localização ou política de acesso incompatível.");
+  if (bucket && (String(bucket.projectNumber) !== String(info.projectNumber) || bucket.location?.toLowerCase() !== location)) {
+    throw new Error("O bucket existente pertence a outro projeto ou região.");
   }
   const linked = bucket ? await request(bucketLink, { optional: true }) : null;
+  const expectedLink = projectPath + "/buckets/" + bucketName;
+  if (linked && linked.name !== expectedLink) throw new Error("O vínculo do bucket pertence a outro recurso Firebase.");
+  const privatePolicy = { publicAccessPrevention: "enforced", uniformBucketLevelAccess: { enabled: true } };
+  const needsPrivatePolicy = !!bucket && (bucket.iamConfiguration?.publicAccessPrevention !== "enforced" ||
+    !bucket.iamConfiguration?.uniformBucketLevelAccess?.enabled);
+  if (needsPrivatePolicy && (!linked || !app?.appId || site?.appId !== app.appId || !/^\d+$/.test(bucket.metageneration ?? ""))) {
+    throw new Error("Não foi possível confirmar os vínculos e a versão do bucket para ajustar sua política de acesso.");
+  }
   const detail = { project, app: appName, appId: app?.appId, siteId, database: databaseId, bucket: bucketName, location };
-  report(JSON.stringify({ ...detail, existentes: { app: !!app, site: !!site, banco: !!database, bucket: !!bucket, bucketFirebase: !!linked } }, null, 2));
+  report(JSON.stringify({ ...detail, existentes: { app: !!app, site: !!site, banco: !!database, bucket: !!bucket, bucketFirebase: !!linked },
+    ajustarPrivacidadeDoBucket: needsPrivatePolicy }, null, 2));
   if (!apply) return detail;
 
   if (!app) {
@@ -108,8 +116,15 @@ export async function provision({ project, apply, request, rc, saveTargets, repo
     await request(bucketURL, {
       method: "POST",
       body: { name: bucketName, location, storageClass: "STANDARD", labels: { app: "hxh-rpg" },
-        iamConfiguration: { publicAccessPrevention: "enforced", uniformBucketLevelAccess: { enabled: true } } },
+        iamConfiguration: privatePolicy },
     });
+  }
+  if (needsPrivatePolicy) {
+    const url = storage + "b/" + bucketName + "?ifMetagenerationMatch=" + encodeURIComponent(bucket.metageneration);
+    const updated = await request(url, { method: "PATCH", body: { iamConfiguration: privatePolicy } });
+    if (!updated.iamConfiguration?.uniformBucketLevelAccess?.enabled || updated.iamConfiguration.publicAccessPrevention !== "enforced") {
+      throw new Error("O Storage não confirmou a política privada do bucket.");
+    }
   }
   if (!linked) await request(bucketLink + ":addFirebase", { method: "POST", body: {} });
 

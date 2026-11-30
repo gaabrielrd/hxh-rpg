@@ -38,6 +38,12 @@ function fixture() {
     }
     if (url.hostname === "storage.googleapis.com") {
       if (method === "GET") return { items: state.buckets };
+      if (method === "PATCH") {
+        assert.equal(path, "/storage/v1/b/" + bucket);
+        assert.equal(url.searchParams.get("ifMetagenerationMatch"), state.buckets[0].metageneration);
+        Object.assign(state.buckets[0], body);
+        return state.buckets[0];
+      }
       state.buckets.push({ ...body, projectNumber: number });
       return body;
     }
@@ -75,4 +81,23 @@ test("conflitos de alvo e de recurso interrompem antes de alterar a nuvem", asyn
     await assert.rejects(env.run(true));
     assert.equal(env.writes.length, 0);
   }
+});
+
+test("ajusta somente o bucket existente já vinculado ao app do jogo", async () => {
+  const { state, run, writes } = fixture();
+  await run(true);
+  const existing = state.buckets[0];
+  existing.iamConfiguration.publicAccessPrevention = "inherited";
+  existing.iamConfiguration.uniformBucketLevelAccess.enabled = false;
+  existing.metageneration = "9";
+  const before = writes.length;
+  await run(false);
+  assert.equal(writes.length, before);
+  await run(true);
+  assert.equal(writes.length, before + 1);
+  assert.equal(writes.at(-1), "PATCH /storage/v1/b/" + bucket);
+  assert.equal(existing.iamConfiguration.publicAccessPrevention, "enforced");
+  assert.ok(existing.iamConfiguration.uniformBucketLevelAccess.enabled);
+  await run(true);
+  assert.equal(writes.length, before + 1);
 });

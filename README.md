@@ -34,6 +34,18 @@ npx firebase-tools@15.37.0 emulators:start --project demo-limiar
 
 Abra http://127.0.0.1:5000 e entre com o e-mail de teste. O Auth Emulator informa no terminal o link de verificação do cadastro por senha. Para desenvolver com recarga, rode em outro terminal `VITE_FIREBASE_AUTH_EMULATOR_URL=http://127.0.0.1:9099 npm run dev`. O proxy do Vite encaminha a API ao emulador de Hosting. A suíte de testes usa respostas simuladas da OpenAI. O ambiente emulado roda a campanha com as ações escritas e os retratos incluídos.
 
+## Publicação rápida pelo Cloud Shell
+
+Abra o repositório no terminal do projeto. [Abrir no Google Cloud Shell](https://shell.cloud.google.com/?cloudshell_git_repo=https://github.com/gaabrielrd/hxh-rpg&project=timekeeper-d9a0a&show=terminal)
+
+```bash
+bash scripts/publicar-timekeeper.sh
+```
+
+O assistente confere os recursos, solicita o e-mail verificado dos convidados, compila e publica o site do jogo. Você escolhe se quer ativar a IA nessa publicação. A chave é lida pelo prompt protegido da Firebase CLI ou reutilizada diretamente do Secret Manager. Ao repetir o comando, pressione Enter para manter os convidados e o modo de IA da publicação anterior.
+
+Para entrar com Google, confira se `hxh-rpg-190447151292.web.app` consta nos domínios autorizados da autenticação. Se ele estiver ausente, use **Adicionar domínio**. [Abrir domínios autorizados no Firebase](https://console.firebase.google.com/project/timekeeper-d9a0a/authentication/settings)
+
 ## Publicar no timekeeper
 
 O projeto Firebase é `timekeeper-d9a0a`. Cada implantação desta campanha tem um site de Hosting, banco Firestore e bucket de retratos próprios. A autenticação, o faturamento e as cotas do Google Cloud são compartilhados entre os apps do projeto.
@@ -49,7 +61,7 @@ O projeto Firebase é `timekeeper-d9a0a`. Cada implantação desta campanha tem 
 
 ### Criar os recursos do jogo
 
-Use um terminal autenticado no Google Cloud com permissões no projeto, como o Cloud Shell. Em um terminal local, use `gcloud auth login`. O script consulta o projeto, seu número e os destinos antes de criar recursos. Os alvos do timekeeper já constam em `.firebaserc`. O primeiro comando confere o inventário. O segundo cria recursos pendentes, vincula o app Web ao site, confirma o vínculo do bucket com o Firebase e verifica os alvos de deploy. Execute a partir da raiz do repositório.
+Use um terminal autenticado no Google Cloud com permissões no projeto, como o Cloud Shell. Em um terminal local, use `gcloud auth login`. O script consulta o projeto, seu número e os destinos antes de criar recursos. Os alvos do timekeeper já constam em `.firebaserc`. O primeiro comando confere o inventário. O segundo cria recursos pendentes, vincula o app Web ao site, confirma o vínculo do bucket com o Firebase e verifica os alvos de deploy. Se o bucket do próprio jogo já estiver vinculado e ainda usar a política de acesso herdada, o comando aplica proteção contra acesso público e acesso uniforme ao bucket com verificação da versão dos metadados. Execute a partir da raiz do repositório.
 
 ```bash
 export PROJECT_ID=timekeeper-d9a0a

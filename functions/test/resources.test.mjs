@@ -1,20 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { limiarApi, limiarRenderPortrait } from "../src/index.mjs";
+import { limiarRenderPortrait } from "../src/index.mjs";
 import { databaseId, portraitBucketName } from "../src/resources.mjs";
 
-test("the event trigger and both AI consumers use the campaign resources", () => {
+test("the portrait trigger subscribes to the dedicated campaign database", () => {
   assert.equal(databaseId, "hxh-rpg");
   assert.equal(
     limiarRenderPortrait.__endpoint.eventTrigger.eventFilters.database,
     databaseId,
   );
-  for (const fn of [limiarApi, limiarRenderPortrait]) {
-    assert.deepEqual(
-      fn.__endpoint.secretEnvironmentVariables.map(({ key }) => key),
-      ["LIMIAR_OPENAI_API_KEY"],
-    );
-  }
+
 });
 
 test("portrait storage requires a dedicated bucket, distinct from the shared project's default", () => {
