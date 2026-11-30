@@ -11,7 +11,11 @@ import { databaseId, portraitBucketName } from "./resources.mjs";
 
 const app = initializeApp();
 const region = "southamerica-east1";
-const apiKey = defineSecret("LIMIAR_OPENAI_API_KEY");
+// Firebase CLI supplies the project dotenv during manifest discovery and at runtime.
+const apiKey = process.env.LIMIAR_AI_ENABLED === "true"
+  ? defineSecret("LIMIAR_OPENAI_API_KEY")
+  : undefined;
+const generationSecrets = apiKey ? [apiKey] : [];
 const emails = defineString("LIMIAR_ALLOWED_EMAILS", {
   description: "E-mails convidados, separados por vírgula.",
   default: "",
@@ -35,6 +39,7 @@ function portraitStorage() {
 // Importing local fixtures and running the emulator suite must never use a live AI key.
 function generationKey() {
   if (
+    !apiKey ||
     process.env.FUNCTIONS_EMULATOR === "true" ||
     process.env.FIRESTORE_EMULATOR_HOST ||
     process.env.FIREBASE_AUTH_EMULATOR_HOST
@@ -50,7 +55,7 @@ export const limiarApi = onRequest(
     maxInstances: 5,
     memory: "256MiB",
     invoker: "public",
-    secrets: [apiKey],
+    secrets: generationSecrets,
     cors: false,
   },
   createHttpHandler({
@@ -72,7 +77,7 @@ export const limiarRenderPortrait = onDocumentCreated(
     memory: "512MiB",
     maxInstances: 3,
     retry: true,
-    secrets: [apiKey],
+    secrets: generationSecrets,
   },
   async (event) => {
     await processPortraitJob({

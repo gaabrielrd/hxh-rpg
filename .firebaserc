@@ -15,6 +15,23 @@
           "demo-limiar-hxh-rpg-portraits"
         ]
       }
+    },
+    "timekeeper-d9a0a": {
+      "hosting": {
+        "limiar": [
+          "hxh-rpg-190447151292"
+        ]
+      },
+      "storage": {
+        "limiar": [
+          "timekeeper-d9a0a-hxh-rpg-portraits"
+        ]
+      },
+      "firestore": {
+        "hxh-rpg": [
+          "hxh-rpg"
+        ]
+      }
     }
   }
 }

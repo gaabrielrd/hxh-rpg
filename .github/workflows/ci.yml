@@ -53,7 +53,6 @@ jobs:
       - name: Preparar a campanha de demonstração
         run: |
           printf '%s\n' 'LIMIAR_ALLOWED_EMAILS=fixture@example.invalid' 'LIMIAR_STORAGE_BUCKET=demo-limiar-hxh-rpg-portraits' > functions/.env.local
-          echo 'LIMIAR_OPENAI_API_KEY=emulator-placeholder' > functions/.secret.local
 
       - name: Testar autenticação e API pelo Hosting
         run: >

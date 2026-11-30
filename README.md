@@ -25,10 +25,9 @@ npm --prefix functions ci
 cp functions/.env.example functions/.env.local
 ```
 
-Em `functions/.env.local`, coloque um e-mail de teste em `LIMIAR_ALLOWED_EMAILS`. Crie o segredo **local fictício** e compile o frontend com Auth Emulator habilitado.
+Em `functions/.env.local`, coloque um e-mail de teste em `LIMIAR_ALLOWED_EMAILS`. O emulador usa as ações escritas e os retratos ilustrados. Compile o frontend com o Auth Emulator habilitado.
 
 ```bash
-echo 'LIMIAR_OPENAI_API_KEY=emulator-only' > functions/.secret.local
 VITE_FIREBASE_AUTH_EMULATOR_URL=http://127.0.0.1:9099 VITE_FIREBASE_PROJECT_ID=demo-limiar npm run build
 npx firebase-tools@15.37.0 emulators:start --project demo-limiar
 ```
@@ -42,7 +41,7 @@ O projeto Firebase é `timekeeper-d9a0a`. Cada implantação desta campanha tem 
 | Recurso | Destino |
 | --- | --- |
 | App Web | Limiar · Crônicas de Aura |
-| Firebase Hosting | Site secundário `hxh-rpg-<número-do-projeto>`, vinculado ao app Web |
+| Firebase Hosting | Site secundário `hxh-rpg-190447151292`, vinculado ao app Web |
 | Firestore | Banco nomeado `hxh-rpg`, edição Standard nativa, em São Paulo |
 | Cloud Storage | Bucket privado `timekeeper-d9a0a-hxh-rpg-portraits`, em São Paulo |
 | Cloud Functions v2 | Codebase `limiar` com `limiarApi` e `limiarRenderPortrait` em `southamerica-east1` |
@@ -50,7 +49,7 @@ O projeto Firebase é `timekeeper-d9a0a`. Cada implantação desta campanha tem 
 
 ### Criar os recursos do jogo
 
-Use um terminal autenticado no Google Cloud com permissões no projeto, como o Cloud Shell. Em um terminal local, use `gcloud auth login`. O script consulta o projeto, seu número e os destinos antes de criar recursos. O primeiro comando apenas lista o que existe. O segundo cria os recursos pendentes, vincula o app Web ao site, confirma o vínculo do bucket com o Firebase e grava os alvos de deploy em `.firebaserc`. Execute a partir da raiz do repositório.
+Use um terminal autenticado no Google Cloud com permissões no projeto, como o Cloud Shell. Em um terminal local, use `gcloud auth login`. O script consulta o projeto, seu número e os destinos antes de criar recursos. Os alvos do timekeeper já constam em `.firebaserc`. O primeiro comando confere o inventário. O segundo cria recursos pendentes, vincula o app Web ao site, confirma o vínculo do bucket com o Firebase e verifica os alvos de deploy. Execute a partir da raiz do repositório.
 
 ```bash
 export PROJECT_ID=timekeeper-d9a0a
@@ -58,13 +57,13 @@ node scripts/provision-timekeeper.mjs --project "$PROJECT_ID"
 node scripts/provision-timekeeper.mjs --project "$PROJECT_ID" --apply
 ```
 
-A URL do site aparece no terminal. Para o login Google funcionar, confira em **Firebase Authentication → Settings → Authorized domains** se o domínio `hxh-rpg-<número-do-projeto>.web.app` está autorizado. Acrescente esse domínio caso falte e preserve os já usados por outros apps. Os provedores Google e e-mail/senha são opções do projeto inteiro. Confira os provedores já habilitados antes de configurar o login da mesa.
+A URL do site aparece no terminal. Para o login Google funcionar, confira em **Firebase Authentication → Settings → Authorized domains** se o domínio `hxh-rpg-190447151292.web.app` está autorizado. Acrescente esse domínio caso falte e preserve os já usados por outros apps. Os provedores Google e e-mail/senha são opções do projeto inteiro. Confira os provedores já habilitados antes de configurar o login da mesa.
 
 O build lê a configuração pública do app Web em `/__/firebase/init.json`, atendido pelo próprio Hosting. A campanha controla o acesso pelo e-mail verificado presente em `LIMIAR_ALLOWED_EMAILS`, inclusive quando o usuário já tem uma conta de outro app do timekeeper.
 
-### Configurar e publicar
+### Publicar o jogo
 
-Instale as dependências e autentique a CLI do Firebase quando necessário. O arquivo local `functions/.env.timekeeper-d9a0a` recebe os e-mails convidados e o nome do bucket dedicado. Guarde a chave da OpenAI no prompt seguro de `functions:secrets:set`. A OpenAI usa a conta de API que emitiu a chave. O Firebase usa o faturamento Blaze do timekeeper.
+Instale as dependências e autentique a CLI do Firebase quando necessário. O arquivo local `functions/.env.timekeeper-d9a0a` recebe os e-mails convidados e o nome do bucket dedicado. Com `LIMIAR_AI_ENABLED=false`, o jogo oferece os turnos escritos e os doze retratos ilustrados. O primeiro deploy dispensa uma chave da OpenAI. O Firebase usa o faturamento Blaze do timekeeper.
 
 ```bash
 npm ci
@@ -74,12 +73,28 @@ cp -n functions/.env.example "functions/.env.$PROJECT_ID"
 # Edite functions/.env.timekeeper-d9a0a:
 # LIMIAR_ALLOWED_EMAILS=seu-email-verificado
 # LIMIAR_STORAGE_BUCKET=timekeeper-d9a0a-hxh-rpg-portraits
-npx firebase-tools@15.37.0 functions:secrets:set LIMIAR_OPENAI_API_KEY --project "$PROJECT_ID"
+# LIMIAR_AI_ENABLED=false
 npm run build
 npx firebase-tools@15.37.0 deploy --project "$PROJECT_ID" --only firestore:hxh-rpg,storage:limiar,functions:limiar:limiarApi,functions:limiar:limiarRenderPortrait,hosting:limiar
 ```
 
 Use o comando de deploy com os alvos indicados. O arquivo de regras do Firestore se aplica ao banco `hxh-rpg`, e o de Storage se aplica ao bucket mapeado em `storage:limiar`. Mantenha as variáveis do emulador fora do build de produção. Após publicar, abra o site secundário, entre com uma conta convidada e confira a ficha antes de começar a aventura. Alterações nos convidados ou modelos exigem novo deploy das funções.
+
+### Ativar a geração da OpenAI
+
+No terminal autenticado no projeto, cadastre o segredo pelo prompt privado.
+
+```bash
+npx firebase-tools@15.37.0 functions:secrets:set LIMIAR_OPENAI_API_KEY --project timekeeper-d9a0a
+```
+
+Em `functions/.env.timekeeper-d9a0a`, altere `LIMIAR_AI_ENABLED` para `true`. Publique as duas funções para que recebam o segredo por meio do Secret Manager. A OpenAI usa a conta de API que emitiu a chave.
+
+```bash
+npx firebase-tools@15.37.0 deploy --project timekeeper-d9a0a --only functions:limiar:limiarApi,functions:limiar:limiarRenderPortrait
+```
+
+Para voltar aos turnos escritos, defina `LIMIAR_AI_ENABLED=false` e repita esse deploy. Fichas e retratos já salvos continuam acessíveis nos dois modos.
 
 ## Restaurar a campanha do ChatGPT Sites
 
